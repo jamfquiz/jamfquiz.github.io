@@ -1642,9 +1642,136 @@ body.dark .map-cell.answered { color: #9dc5f0; border-color: #426b96; }
   }
 
   /* Study guide mobile tweaks */
-  .guide-header h2 { font-size: 1.25rem; }
-  .guide-card { padding: 14px 14px; }
-  .chapter-jump-bar { padding: 8px; gap: 5px; }
+  #studyGuideView.content-container {
+    padding: 12px 12px 32px;
+  }
+
+  .guide-header {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .guide-header h2 {
+    font-size: 1.18rem;
+    line-height: 1.28;
+    margin-bottom: 4px;
+    padding-top: 4px;
+  }
+
+  .guide-intro {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .guide-toolbar {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .guide-search-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .guide-search-wrap input {
+    padding: 7px 10px;
+    font-size: 0.84rem;
+  }
+
+  .guide-level-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .pill-btn {
+    flex: 1;
+    padding: 5px 6px;
+    font-size: 0.72rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .chapter-jump-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 8px;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .chapter-jump-btn {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .guide-grid {
+    gap: 16px;
+  }
+
+  .chapter-heading {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .chapter-name {
+    font-size: 0.96rem;
+  }
+
+  .guide-card {
+    padding: 13px 13px;
+  }
+
+  .card-header-row {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .guide-card h3 {
+    font-size: 0.98rem;
+  }
+
+  .guide-card h4 {
+    margin: 12px 0 5px;
+    font-size: 0.88rem;
+  }
+
+  .guide-card p, .guide-card ul, .guide-card ol {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .guide-table {
+    font-size: 0.79rem;
+  }
+
+  .guide-table th, .guide-table td {
+    padding: 5px 7px;
+  }
+
+  .level-badge {
+    padding: 2px 7px;
+    font-size: 0.65rem;
+  }
+
+  .worked-example, .guide-tip {
+    padding: 8px 10px;
+    font-size: 0.83rem;
+  }
+
+  .sc-question {
+    padding: 8px 10px;
+    font-size: 0.83rem;
+  }
+
+  .sc-answer {
+    padding: 7px 10px 7px 22px;
+    font-size: 0.82rem;
+  }
+
   .mock-specs-grid { grid-template-columns: repeat(2, 1fr); }
   .mock-intro-card { padding: 18px 16px; }
   .domain-bar-row { grid-template-columns: 1fr; gap: 4px; }
