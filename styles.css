@@ -27,7 +27,7 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -36,6 +36,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
@@ -46,6 +47,7 @@ body {
   background: var(--navy);
   color: #ffffff;
   border-bottom: 3px solid var(--gold);
+  flex-shrink: 0;
 }
 
 .header-inner {
@@ -160,6 +162,7 @@ body {
   background: #ffffff;
   border-bottom: 1px solid var(--border);
   padding: 18px 20px 14px;
+  flex-shrink: 0;
 }
 
 .stepper-inner {
@@ -1239,6 +1242,7 @@ select {
   background: var(--strip-bg);
   border-top: 1px solid #c5d1df;
   padding: 14px 20px;
+  flex-shrink: 0;
 }
 
 .action-strip-inner {
@@ -1287,6 +1291,7 @@ select {
   color: #dbe6f2;
   border-top: 3px solid var(--gold);
   font-size: 0.82rem;
+  flex-shrink: 0;
 }
 
 .footer-inner {
@@ -1453,9 +1458,14 @@ body.dark .map-cell.answered { color: #9dc5f0; border-color: #426b96; }
 
   /* Compact single-row 5-pill menu bar */
   .stepper-bar {
-    padding: 6px 8px;
+    padding: 8px 8px;
     overflow-x: auto;
+    overflow-y: visible;
     -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
 
   .stepper-inner {

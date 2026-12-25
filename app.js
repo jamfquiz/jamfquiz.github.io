@@ -692,6 +692,7 @@
         rebuildFilter();
       }
       render();
+      window.scrollTo(0, 0);
     });
   });
 
