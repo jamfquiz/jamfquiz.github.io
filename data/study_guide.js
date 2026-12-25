@@ -120,6 +120,42 @@ window.JAMF_STUDY_GUIDE = [
     ]
   },
 
+  {
+    chapter: 1,
+    level: "intermediate",
+    title: "Enrollment, Supervision, Managed Apple Accounts & Passkeys",
+    body: `
+      <p>Jamf 170 starts at the very moment a device powers on—knowing how Apple binds ownership, identity, and updates to MDM is essential.</p>
+
+      <h4>ABM / ASM, ADE &amp; Supervision</h4>
+      <ul>
+        <li><strong>Apple Business Manager (ABM) / Apple School Manager (ASM):</strong> Organization portals storing hardware ownership records, app licenses (Apps and Books / legacy <strong>VPP</strong>), and Managed Apple Accounts.</li>
+        <li><strong>Automated Device Enrollment (ADE):</strong> Zero-touch enrollment linking ABM/ASM devices directly to MDM / <strong>UEM</strong> (Jamf Pro) during Setup Assistant. <em>Even after a remote wipe, the device re-enrolls automatically!</em></li>
+        <li><strong>Supervision:</strong> Indicates organization ownership. Unlocks deeper controls: silent app installs, <strong>Managed Lost Mode</strong> (lock, message, locate, wipe), and <strong>Activation Lock bypass codes (ALBC)</strong>.</li>
+        <li><strong>Activation Lock Bypass Code (ALBC):</strong> Escrowed by MDM on supervised devices so IT can clear a former employee's Activation Lock without their personal Apple Account password.</li>
+      </ul>
+
+      <h4>Identity: Managed Apple Accounts &amp; Passkeys</h4>
+      <ul>
+        <li><strong>Managed Apple Account</strong> (formerly Managed Apple ID): Created, owned, and governed by the organization via ABM/ASM (often federated with <strong>Microsoft Entra ID</strong> or <strong>Okta</strong>). Separates corporate and personal data and lets IT reset passwords.</li>
+        <li><strong>Passkeys:</strong> Phishing-resistant cryptographic login (WebAuthn/FIDO2). The private key stays hardware-protected on-device and signs challenges <em>only</em> for the exact legitimate website domain—defeating lookalike phishing sites and credential reuse!</li>
+      </ul>
+
+      <h4>Modern Token &amp; Update Automation</h4>
+      <ul>
+        <li><strong>Secure Token &amp; Bootstrap Token:</strong> On Apple Silicon/T2 Macs, accounts need a <strong>Secure Token</strong> to enable FileVault or authorize macOS updates. Escrowing a <strong>Bootstrap Token</strong> in MDM lets IT automatically grant Secure Tokens to new/mobile accounts.</li>
+        <li><strong>Declarative Device Management (DDM):</strong> Modern MDM model where devices autonomously monitor and enforce desired state (e.g., OS updates) rather than waiting for step-by-step server commands.</li>
+        <li><strong>Rapid Security Responses (RSR):</strong> Lightweight, urgent security patches (e.g., WebKit/Safari fixes) shipped rapidly between regular macOS/iOS point releases.</li>
+      </ul>
+    `,
+    tip: "High-yield pairing: <strong>Supervision</strong> unlocks <strong>Managed Lost Mode</strong> + <strong>Activation Lock Bypass Code</strong>. <strong>Bootstrap Token</strong> automates <strong>Secure Tokens</strong> for FileVault and OS updates. <strong>Passkeys</strong> defeat phishing because they are domain-bound!",
+    selfCheck: [
+      { q: "Why can't a thief enroll a wiped corporate iPad into their own MDM?", a: "Its serial number stays linked to the organization in ABM/ASM, forcing Automated Device Enrollment back into company MDM during Setup Assistant." },
+      { q: "What lets IT clear Activation Lock on a supervised returned Mac or iPad?", a: "An MDM-escrowed Activation Lock bypass code (or clearing via ABM/ASM)." },
+      { q: "Why are passkeys phishing-resistant?", a: "They use public-key cryptography bound strictly to the genuine website's domain—they won't authenticate on a lookalike phishing site." }
+    ]
+  },
+
   // ═══════════════════════════════════════════════════════
   // CHAPTER 2: APPLE RUNTIME DEFENSES & MDM CONTROLS
   // ═══════════════════════════════════════════════════════
@@ -238,6 +274,41 @@ window.JAMF_STUDY_GUIDE = [
     ]
   },
 
+  {
+    chapter: 2,
+    level: "intermediate",
+    title: "macOS Hardening Basics, Library Validation & Gatekeeper Gaps",
+    body: `
+      <p>Built-in OS hardening shrinks the attack surface before malware or thieves even get a chance.</p>
+
+      <h4>Core Built-In macOS Hardening Settings</h4>
+      <table class="guide-table">
+        <tr><th>Setting</th><th>What It Protects Against</th></tr>
+        <tr><td><strong>Application Layer Firewall (ALF)</strong></td><td>Blocks unwanted <em>incoming</em> network connections per signed app on untrusted networks.</td></tr>
+        <tr><td><strong>Automatic Login: OFF</strong></td><td>Prevents a stolen/rebooted Mac from logging straight into the desktop without authentication.</td></tr>
+        <tr><td><strong>Short Screen Lock Timeout</strong></td><td>Protects an <em>already unlocked/logged-in</em> unattended Mac (where FileVault &amp; Boot ROM have already passed!).</td></tr>
+        <tr><td><strong>Remote Login (SSH): OFF</strong></td><td>Closes an unused remote shell entry point for brute-force or lateral movement.</td></tr>
+        <tr><td><strong>File Sharing / Screen Sharing: OFF</strong></td><td>Reduces unnecessary network exposure (least functionality).</td></tr>
+      </table>
+
+      <h4>Library Validation (Hardened Runtime)</h4>
+      <p>Under <strong>Hardened Runtime</strong>, <strong>Library Validation</strong> ensures a running app loads only dynamic libraries (<code>.dylib</code>) signed by Apple or the <em>same developer Team ID</em>—stopping rogue dylib hijacking/injection.</p>
+
+      <h4>Real-World Gatekeeper Gap: <code>curl</code> &amp; MDM</h4>
+      <ul>
+        <li><strong>Browser / Mail / AirDrop downloads:</strong> Automatically attach <code>com.apple.quarantine</code> → triggers Gatekeeper on first launch.</li>
+        <li><strong><code>curl</code> / Terminal downloads:</strong> Do <em>NOT</em> attach <code>com.apple.quarantine</code> by default! That's why attackers trick users into pasting <code>curl ... | sh</code> commands—and why <strong>Jamf Protect behavioral Analytics</strong> are essential.</li>
+        <li><strong>MDM package pushes (Jamf Pro):</strong> Normally lack quarantine too (trusted admin installs)—which is why securing MDM admin accounts matters.</li>
+      </ul>
+    `,
+    tip: "Match the control to the moment: <strong>Laptop powered off/stolen</strong> = FileVault. <strong>Laptop unlocked/unattended at café</strong> = Screen Lock. <strong>Downloaded via <code>curl</code></strong> = skips Gatekeeper → caught by Jamf Protect Analytics!",
+    selfCheck: [
+      { q: "What does the macOS Application Layer Firewall (ALF) filter?", a: "Unwanted incoming network connections on a per-application basis (not outbound web phishing)." },
+      { q: "Why doesn't a file downloaded with curl show a Gatekeeper warning?", a: "Terminal/curl do not attach the com.apple.quarantine extended attribute by default, so Gatekeeper isn't triggered." },
+      { q: "What does Library Validation under Hardened Runtime prevent?", a: "Loading unsigned dynamic libraries or libraries signed by a mismatched developer Team ID (blocking dylib hijacking)." }
+    ]
+  },
+
   // ═══════════════════════════════════════════════════════
   // CHAPTER 3: SECURITY STANDARDS, COMPLIANCE & FRAMEWORKS
   // ═══════════════════════════════════════════════════════
@@ -352,6 +423,38 @@ window.JAMF_STUDY_GUIDE = [
     ]
   },
 
+  {
+    chapter: 3,
+    level: "intermediate",
+    title: "Real-World Compliance Pitfalls: Drift, Obscurity & Alert Fatigue",
+    body: `
+      <p>Hard and Very Hard exam scenarios love testing operational security wisdom—spot these exact concepts:</p>
+
+      <ul>
+        <li><strong>Configuration Drift:</strong> When a previously compliant Mac slips out of compliance (e.g., an admin manually turns off the Firewall). <em>Fix:</em> Lock settings via MDM configuration profiles AND detect drift continuously with Jamf Protect Insights.</li>
+        <li><strong>Security Through Obscurity:</strong> Relying on secrecy (e.g., hiding an unauthenticated portal on a weird URL) instead of real security controls. Rejected by NIST &amp; CIS because once discovered, nothing stops an attacker!</li>
+        <li><strong>Alert Fatigue:</strong> Analysts getting flooded by noisy, unactionable alerts and missing real attacks. <em>Fix:</em> Verify authorized scripts, tune rules narrowly by path/signing identity, and triage by severity/MITRE context—<strong>never disable an Analytic globally</strong>.</li>
+        <li><strong>Baseline Context Matters:</strong> A raw "95% compliant" score is meaningless without stating <em>which baseline</em> (CIS L1 vs. L2), macOS version, and documented risk exceptions. Always match your <strong>mSCP branch</strong> to the exact macOS major release!</li>
+        <li><strong>Compliance ≠ Detection:</strong> Passing 100% of CIS hardening checks does <em>not</em> replace active EDR (Threat Prevention + Analytics). You need both.</li>
+      </ul>
+
+      <h4>Framework Quick Map</h4>
+      <table class="guide-table">
+        <tr><th>Standard</th><th>Focus</th></tr>
+        <tr><td><strong>CIS Level 1 / Level 2</strong></td><td>Actionable macOS hardening checklists (L1 practical; L2 strict)</td></tr>
+        <tr><td><strong>NIST SP 800-53</strong></td><td>Comprehensive federal security &amp; privacy control catalog (mapped via mSCP <strong>YAML</strong> rules)</td></tr>
+        <tr><td><strong>DISA STIG</strong></td><td>Strict U.S. defense technical implementation guides</td></tr>
+        <tr><td><strong>SOC 2 / ISO 27001</strong></td><td>Enterprise security audits needing controls + continuous log evidence</td></tr>
+      </table>
+    `,
+    tip: "Three classic wrong answers to reject: (1) Hiding things as security (<strong>obscurity</strong>), (2) Turning off a noisy Analytic globally instead of narrow tuning (<strong>alert fatigue</strong>), and (3) Treating CIS compliance alone as a substitute for patching or EDR.",
+    selfCheck: [
+      { q: "How do you prevent AND detect configuration drift on corporate Macs?", a: "Prevent drift with enforced MDM configuration profiles; detect drift continuously with Jamf Protect Insights." },
+      { q: "Why should mSCP baselines be regenerated when upgrading to a new macOS major version?", a: "New macOS releases add, rename, or deprecate security settings and benchmark rules—each OS version uses its own mSCP branch." },
+      { q: "Why is 'security through obscurity' discouraged by NIST and CIS?", a: "Hiding a resource provides zero real protection once discovered—real controls require authentication, encryption, and least privilege." }
+    ]
+  },
+
   // ═══════════════════════════════════════════════════════
   // CHAPTER 4: MITRE ATT&CK® MATRIX FOR macOS
   // ═══════════════════════════════════════════════════════
@@ -450,6 +553,43 @@ window.JAMF_STUDY_GUIDE = [
       { q: "Why does seeing alerts across multiple MITRE tactics on the same Mac raise urgency?", a: "It suggests a multi-stage active attack chain (e.g., Execution → Persistence → Exfiltration) rather than an isolated benign event." },
       { q: "What is the best first step when a Jamf Protect Analytic fires on an unknown binary?", a: "Triage the alert details (process tree, code signature/Team ID, file path, user, timestamp) before deciding to remediate or ignore." },
       { q: "Should you disable a high-value Analytic globally if one approved admin tool triggers it?", a: "No — keep detection active and apply a targeted exception/tuning after verifying the tool is legitimate." }
+    ]
+  },
+
+  {
+    chapter: 4,
+    level: "advanced",
+    title: "Full macOS Attack Chain IDs, LOLBins & Evasion Clues",
+    body: `
+      <p>Learn these exact macOS clues so you can map any scenario question to the right MITRE ATT&amp;CK® tactic in seconds:</p>
+
+      <table class="guide-table">
+        <tr><th>Tactic</th><th>Exact Clue / macOS Example</th></tr>
+        <tr><td><strong>Reconnaissance</strong></td><td>Gathering info about the target organization/users <em>before</em> attack</td></tr>
+        <tr><td><strong>Resource Development</strong></td><td>Registering a lookalike domain (e.g., <code>compnay-sso.com</code>) or buying infra <em>before</em> phishing</td></tr>
+        <tr><td><strong>Initial Access</strong></td><td>Spearphishing email, fake browser updater DMG, drive-by link</td></tr>
+        <tr><td><strong>Execution</strong></td><td>Running scripts via <code>osascript</code>, <code>bash</code>/<code>zsh</code>, or Python</td></tr>
+        <tr><td><strong>Persistence (<code>TA0003</code>)</strong></td><td><code>T1543.001</code> <strong>Launch Agent</strong> (<code>~/Library/LaunchAgents</code>, user login) · <code>T1543.004</code> <strong>Launch Daemon</strong> (<code>/Library/LaunchDaemons</code>, boot/root) · <code>T1053</code> Scheduled Task/cron</td></tr>
+        <tr><td><strong>Privilege Escalation</strong></td><td><code>T1548</code> Abuse Elevation Control Mechanism (sudo / fake admin prompt)</td></tr>
+        <tr><td><strong>Defense Evasion (<code>TA0005</code>)</strong></td><td><code>xattr -d com.apple.quarantine</code> · hidden dotfiles (<code>/tmp/.update</code>) · <strong>Indicator Removal</strong> (<code>history -c</code>) · <strong>Sandbox/VM Evasion</strong> (<code>ioreg</code>/<code>system_profiler</code>) · <code>T1574</code> Hijack Execution Flow (<code>DYLD_INSERT_LIBRARIES</code>)</td></tr>
+        <tr><td><strong>Credential Access (<code>TA0006</code>)</strong></td><td><code>security dump-keychain</code> · <code>security find-generic-password</code> · fake <code>osascript</code> password dialog</td></tr>
+        <tr><td><strong>Discovery</strong></td><td><code>whoami</code>, <code>sw_vers</code>, enumerating local files/accounts</td></tr>
+        <tr><td><strong>Lateral Movement</strong></td><td>Pivoting from one compromised Mac to an internal server/host</td></tr>
+        <tr><td><strong>Collection</strong></td><td>Staging files, Chrome cookies, or crypto wallets <em>locally</em></td></tr>
+        <tr><td><strong>Command &amp; Control (C2)</strong></td><td>Periodic outbound beacon (e.g., every 60s) to attacker IP/domain</td></tr>
+        <tr><td><strong>Exfiltration</strong></td><td>Uploading staged archives out of the network (e.g., via <code>curl</code>)</td></tr>
+        <tr><td><strong>Impact</strong></td><td>Ransomware encrypting user files or wiping data</td></tr>
+      </table>
+
+      <div class="worked-example">
+        <strong>LOLBins (Living-off-the-Land Binaries):</strong> Attackers abuse built-in Apple utilities like <code>osascript</code>, <code>curl</code>, <code>security</code>, and <code>xattr</code> because they are Apple-signed and invisible to basic signature scans. <strong>Behavioral Jamf Protect Analytics catch them!</strong>
+      </div>
+    `,
+    tip: "Fast distinction: <strong>Launch Agent = <code>T1543.001</code></strong> (user login). <strong>Launch Daemon = <code>T1543.004</code></strong> (system boot, often root). <strong>Staging locally = Collection</strong>; <strong>sending out = Exfiltration</strong>.",
+    selfCheck: [
+      { q: "Registering a lookalike phishing domain BEFORE emailing employees maps to which tactic?", a: "Resource Development." },
+      { q: "Clearing shell history (history -c) after running commands maps to which tactic?", a: "Defense Evasion (Indicator Removal)." },
+      { q: "What is the difference between T1543.001 and T1543.004 on macOS?", a: "T1543.001 = Launch Agent (runs per user login); T1543.004 = Launch Daemon (runs system-wide at boot, often as root)." }
     ]
   },
 
@@ -686,6 +826,31 @@ window.JAMF_STUDY_GUIDE = [
     ]
   },
 
+  {
+    chapter: 6,
+    level: "advanced",
+    title: "Operational Mastery: Proxies, Offline Mode, Tiered SIEM & API",
+    body: `
+      <p>These subtle real-world details show up frequently in Hard &amp; Very Hard Jamf 170 scenarios:</p>
+
+      <ul>
+        <li><strong>SSL-Inspecting Proxies &amp; Certificate Pinning:</strong> If a corporate proxy decrypts HTTPS traffic, it can break Jamf Protect TLS handshakes—causing stale check-ins and TLS errors in <code>sudo protectctl info</code>. <em>Fix:</em> Bypass SSL inspection / allowlist Jamf cloud endpoints on <strong>TCP 443</strong>.</li>
+        <li><strong>Offline Protection:</strong> Jamf Protect caches Plans, Analytics, Prevent Lists, and Threat Prevention databases <em>locally on the Mac</em>. Even on a flight offline, threats are blocked (in Block &amp; Report) and alerts sync once back online!</li>
+        <li><strong>Case-Insensitive Predicate Syntax:</strong> Use <code>CONTAINS[c]</code> or <code>BEGINSWITH</code> in Unified Logging NSPredicates (e.g., <code>process == "sudo" AND eventMessage CONTAINS[c] "incorrect password"</code>).</li>
+        <li><strong>Tiered Logging (SIEM Cost Control):</strong> Route high-signal <strong>Alerts</strong> to your hot SIEM (Splunk/Sentinel) for fast SOC triage, and send bulk raw <strong>Telemetry/Unified Logs</strong> to cheaper archival storage like <strong>Amazon S3</strong>.</li>
+        <li><strong>Notifications Nuance:</strong> Blocked malware with <em>no user banner</em>? Check BOTH the Plan's notification toggle AND the macOS <strong>MDM Notifications payload</strong>.</li>
+        <li><strong>Jamf Protect API / GraphQL:</strong> Automate inventory queries, alerts, Insights, and Prevent List updates via API clients under Administrative. <strong>Never hardcode SIEM/HEC or API tokens inside readable client scripts!</strong></li>
+        <li><strong>Prevent List vs. App Blocking:</strong> Jamf Protect <strong>Prevent Lists</strong> stop local binary <em>execution</em> on macOS; Jamf Security Cloud <strong>App Blocking</strong> stops an app's <em>network traffic</em> by Bundle ID.</li>
+      </ul>
+    `,
+    tip: "Stale check-in + TLS error in <code>protectctl info</code>? Think <strong>SSL inspection proxy breaking certificate pinning</strong> → allowlist Jamf cloud TCP 443! Need to check if a newly found SHA-256 ran <em>last week</em>? Query historical <strong>Telemetry in SIEM/S3</strong> (Prevent Lists only block going forward).",
+    selfCheck: [
+      { q: "Does Jamf Protect still block a known threat on a Mac that is offline on an airplane?", a: "Yes — Plans, Prevent Lists, and Threat Prevention databases are cached locally; alerts sync once back online." },
+      { q: "What does the [c] flag mean in an NSPredicate like eventMessage CONTAINS[c] 'failed'?", a: "Case-insensitive matching." },
+      { q: "How do you cut spiking SIEM ingestion costs without losing forensic macOS telemetry?", a: "Tighten Unified Logging predicates and use tiered routing: high-signal Alerts to the SIEM, bulk raw Telemetry to cheaper storage like Amazon S3." }
+    ]
+  },
+
   // ═══════════════════════════════════════════════════════
   // CHAPTER 7: JAMF SECURITY CLOUD & JAMF TRUST — NETWORK & MOBILE
   // ═══════════════════════════════════════════════════════
@@ -808,6 +973,46 @@ window.JAMF_STUDY_GUIDE = [
     ]
   },
 
+  {
+    chapter: 7,
+    level: "advanced",
+    title: "Modern Phishing, Network Risks, Privacy & the Jamf Product Trio",
+    body: `
+      <h4>Modern Phishing &amp; Network Attack Vectors</h4>
+      <ul>
+        <li><strong>Smishing:</strong> Phishing links delivered via SMS text messages (bypasses corporate email filters).</li>
+        <li><strong>Quishing:</strong> Malicious URLs hidden inside QR codes—when scanned, Jamf Trust Web Threat Prevention catches the domain.</li>
+        <li><strong>Cryptojacking:</strong> Malicious scripts/sites hijacking CPU/battery to mine cryptocurrency.</li>
+        <li><strong>Public Wi-Fi Attacks:</strong> <em>Evil-twin</em> fake hotspots, <em>ARP spoofing</em>, and <em>SSL stripping</em> / forged TLS certs leading to MitM interception.</li>
+        <li><strong>DNS-over-HTTPS (DoH):</strong> Unmanaged browsers sending encrypted DNS directly over port 443 can bypass traditional network DNS filters—endpoint controls (Jamf Trust / MDM DNS / ODCF) close that gap.</li>
+        <li><strong>Jailbroken/Rooted iOS Devices:</strong> Break Apple's code signing &amp; App Sandbox boundaries—MTD flags them high-risk so ZTNA can revoke internal app access.</li>
+        <li><strong>Shadow / Consumer Free VPNs:</strong> Bypass corporate filtering and expose traffic to untrusted operators; monitor with App Watchlist or block by Bundle ID.</li>
+      </ul>
+
+      <h4>Subtle Jamf Security Cloud Nuances</h4>
+      <ul>
+        <li><strong>Identity + MFA + Posture:</strong> ZTNA pairs an IdP (e.g., <strong>Microsoft Entra ID</strong> or <strong>Okta</strong>) + MFA with Jamf Trust device health—blocking unmanaged BYOD or vulnerable devices even with valid passwords.</li>
+        <li><strong>Helper Bundle IDs:</strong> Apps that delegate network calls to companion helper extensions/processes may need those helper Bundle IDs added to App Blocking too.</li>
+        <li><strong>User vs. Admin Alerts:</strong> End-user banners (Jamf Trust) and admin email/webhook alerts are configured <em>independently</em>!</li>
+        <li><strong>Privacy &amp; GDPR (Data Minimization):</strong> Orgs can enforce high-risk threat blocking via ODCF/privacy settings without logging unnecessary personal browsing history.</li>
+      </ul>
+
+      <h4>The Jamf Product Trio (Know This Cold!)</h4>
+      <table class="guide-table">
+        <tr><th>Product</th><th>Core Role</th></tr>
+        <tr><td><strong>Jamf Pro</strong></td><td>MDM enrollment, profiles, PPPC, patching, Smart Groups &amp; remediation</td></tr>
+        <tr><td><strong>Jamf Protect</strong></td><td>macOS endpoint security (EDR, Analytics, Prevent Lists, Insights, Telemetry)</td></tr>
+        <tr><td><strong>Jamf Security Cloud</strong></td><td>Cross-platform mobile/web defense, Content Filtering, ZTNA, Data Policy (via Jamf Trust)</td></tr>
+      </table>
+    `,
+    tip: "Remember the Jamf trio in 5 words: <strong>Pro = Manage · Protect = macOS EDR · Security Cloud = Mobile/Web/ZTNA.</strong>",
+    selfCheck: [
+      { q: "Why can unmanaged DNS-over-HTTPS (DoH) bypass traditional office DNS filters?", a: "It encrypts DNS lookups over TCP 443 to external resolvers—endpoint/MDM enforcement like Jamf Trust/ODCF keeps DNS governed." },
+      { q: "If a user has a valid SSO password and MFA code, can ZTNA still block them?", a: "Yes — if device posture fails (jailbroken, outdated OS, active malware, or unmanaged BYOD)." },
+      { q: "Why might some traffic slip past an App Blocking rule for a single Bundle ID?", a: "The app may delegate network requests to a companion helper or extension with a different Bundle ID." }
+    ]
+  },
+
   // ═══════════════════════════════════════════════════════
   // CHAPTER 8: EXAM CRAM SHEET — COMPARISONS, CLI & EXAM TRAPS
   // ═══════════════════════════════════════════════════════
@@ -913,6 +1118,55 @@ window.JAMF_STUDY_GUIDE = [
       { q: "What is the minimum score needed to pass the Jamf 170 certification exam?", a: "80% (24 out of 30 questions correct — at most 6 wrong)." },
       { q: "How much time do you have on average per question during the 45-minute exam?", a: "90 seconds (1.5 minutes) per question." },
       { q: "What should your target score be on our timed Mock Exam before sitting the real test?", a: "Consistently 90%+ (27+/30) to build a strong buffer above the 80% pass threshold." }
+    ]
+  },
+
+  {
+    chapter: 8,
+    level: "beginner",
+    title: "A–Z Acronym Decoder (Quick Mobile Glossary)",
+    body: `
+      <p>Use the search bar above to jump straight to any acronym you spot in a practice question:</p>
+      <table class="guide-table">
+        <tr><th>Acronym</th><th>Full Name &amp; 1-Line Meaning</th></tr>
+        <tr><td><strong>ABM / ASM</strong></td><td>Apple Business / School Manager — org ownership, ADE &amp; Managed Apple Accounts</td></tr>
+        <tr><td><strong>ADE</strong></td><td>Automated Device Enrollment — zero-touch supervised MDM enrollment at setup</td></tr>
+        <tr><td><strong>ALF</strong></td><td>Application Layer Firewall — built-in macOS per-app incoming firewall</td></tr>
+        <tr><td><strong>C2</strong></td><td>Command &amp; Control — attacker infrastructure issuing remote commands</td></tr>
+        <tr><td><strong>CDHash</strong></td><td>Code Directory Hash — fingerprints one exact signed build of a binary</td></tr>
+        <tr><td><strong>CIS</strong></td><td>Center for Internet Security — consensus macOS hardening benchmarks (L1/L2)</td></tr>
+        <tr><td><strong>DDM</strong></td><td>Declarative Device Management — autonomous state-based Apple MDM model</td></tr>
+        <tr><td><strong>DoH</strong></td><td>DNS-over-HTTPS — encrypted DNS over port 443</td></tr>
+        <tr><td><strong>EDR</strong></td><td>Endpoint Detection &amp; Response — behavioral threat monitoring &amp; response</td></tr>
+        <tr><td><strong>ESF</strong></td><td>Endpoint Security Framework — Apple's modern user-space API for security agents</td></tr>
+        <tr><td><strong>FDA</strong></td><td>Full Disk Access — TCC permission needed by Jamf Protect (granted via PPPC)</td></tr>
+        <tr><td><strong>IdP / MFA</strong></td><td>Identity Provider (Entra/Okta) &amp; Multi-Factor Authentication</td></tr>
+        <tr><td><strong>IRK / PRK</strong></td><td>Institutional (shared fleet) vs. Personal (unique per-Mac) FileVault Recovery Key</td></tr>
+        <tr><td><strong>kext</strong></td><td>Kernel Extension — legacy deprecated kernel driver (replaced by System Extensions)</td></tr>
+        <tr><td><strong>LLB</strong></td><td>Low-Level Bootloader — stage verified by Boot ROM before iBoot</td></tr>
+        <tr><td><strong>LOLBin</strong></td><td>Living-off-the-Land Binary — built-in OS tool abused by attackers (<code>osascript</code>, <code>curl</code>)</td></tr>
+        <tr><td><strong>MitM</strong></td><td>Man-in-the-Middle — intercepting/altering traffic (e.g., rogue public Wi-Fi)</td></tr>
+        <tr><td><strong>mSCP</strong></td><td>macOS Security Compliance Project — generates baselines, scripts &amp; MDM profiles</td></tr>
+        <tr><td><strong>MTD</strong></td><td>Mobile Threat Defense — detects OS, network, app &amp; jailbreak risks on mobile</td></tr>
+        <tr><td><strong>ODCF</strong></td><td>On-Device Content Filter — fast, private native filtering on Apple devices</td></tr>
+        <tr><td><strong>PPPC</strong></td><td>Privacy Preferences Policy Control — MDM payload managing TCC permissions</td></tr>
+        <tr><td><strong>RBAC</strong></td><td>Role-Based Access Control — least-privilege admin roles inside portals</td></tr>
+        <tr><td><strong>RSR</strong></td><td>Rapid Security Response — urgent security fixes between normal OS releases</td></tr>
+        <tr><td><strong>SEP</strong></td><td>Secure Enclave Processor — isolated chip protecting biometrics &amp; crypto keys</td></tr>
+        <tr><td><strong>SIEM</strong></td><td>Security Information &amp; Event Management — central log analysis (Splunk/Sentinel)</td></tr>
+        <tr><td><strong>SIP</strong></td><td>System Integrity Protection — blocks even <code>root</code> from protected OS paths</td></tr>
+        <tr><td><strong>SSV</strong></td><td>Signed System Volume — read-only, cryptographically sealed macOS volume</td></tr>
+        <tr><td><strong>STIG</strong></td><td>Security Technical Implementation Guide — strict DISA defense baseline</td></tr>
+        <tr><td><strong>TCC</strong></td><td>Transparency, Consent &amp; Control — macOS user privacy permission framework</td></tr>
+        <tr><td><strong>TTP</strong></td><td>Tactics, Techniques &amp; Procedures — core MITRE ATT&amp;CK® behavior model</td></tr>
+        <tr><td><strong>ZTNA / ZTA</strong></td><td>Zero Trust Network Access / Architecture — per-app encrypted access checking identity + posture</td></tr>
+      </table>
+    `,
+    tip: "On exam day, translating the acronym first often instantly reveals the right answer—especially for <strong>PPPC, SSV, ESF, ODCF, PRK/IRK,</strong> and <strong>ZTNA</strong>!",
+    selfCheck: [
+      { q: "What do DDM and RSR stand for?", a: "Declarative Device Management (DDM) and Rapid Security Response (RSR)." },
+      { q: "What do ODCF and MTD stand for?", a: "On-Device Content Filter (ODCF) and Mobile Threat Defense (MTD)." },
+      { q: "What is the difference between PRK and IRK?", a: "PRK = Personal Recovery Key (unique per Mac, best practice). IRK = Institutional Recovery Key (shared fleet key)." }
     ]
   }
 

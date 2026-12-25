@@ -26,6 +26,19 @@
   box-sizing: border-box;
 }
 
+button,
+.btn,
+.option-btn,
+.stage-tab,
+.map-cell,
+.pill-btn,
+.chapter-jump-btn,
+.sc-question,
+.btn-mock-launch,
+.btn-theme-toggle {
+  touch-action: manipulation;
+}
+
 html, body {
   min-height: 100%;
 }
