@@ -2,19 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#003366" />
   <title>Jamf 170 Certified Associate &middot; Study Guide &amp; Mastery Quiz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">JAMF 170</span>
-        <h1>Jamf Certified Associate (Protect) &middot; Study Guide &amp; Practice Quiz</h1>
+        <h1 class="brand-title">Jamf Certified Associate (Protect) &middot; Study Guide &amp; Practice Quiz</h1>
       </div>
       <div class="topbar-right">
         <div class="topbar-stats" id="practiceStats">
@@ -23,12 +26,14 @@
             <span class="stat-value" id="streakCount">0</span>
           </div>
           <div class="stat-item">
-            <span class="stat-label">Stage Score:</span>
+            <span class="stat-label">Score:</span>
             <span class="stat-value" id="stageScore">0 / 100</span>
           </div>
         </div>
+        <button class="btn-theme-toggle" id="themeToggleBtn" title="Toggle bedtime dark mode" aria-label="Toggle dark mode">🌙</button>
         <button class="btn-mock-launch" id="openMockBtn" title="Simulate the real 30-question, 45-minute Jamf 170 exam (80% pass)">
-          Timed Mock Exam (30 Q)
+          <span class="mock-label-desktop">Timed Mock Exam (30 Q)</span>
+          <span class="mock-label-mobile">Mock 30Q</span>
         </button>
       </div>
     </div>
@@ -38,27 +43,27 @@
     <div class="stepper-inner stage-tabs">
       <button class="stage-tab" data-view="guide" id="guideTabBtn">
         <span class="step-node step-node-guide"></span>
-        <span class="step-title">Study Guide</span>
+        <span class="step-title"><span class="desk-only">Study </span>Guide</span>
         <span class="step-sub">8 Chapters &middot; Cram Sheet</span>
       </button>
       <button class="stage-tab active" data-stage="1">
         <span class="step-node"></span>
-        <span class="step-title">Stage 1: Easy</span>
+        <span class="step-title"><span class="desk-only">Stage 1: </span>Easy</span>
         <span class="step-sub">Core Concepts &middot; <span id="miniProg1">0/100</span></span>
       </button>
       <button class="stage-tab" data-stage="2">
         <span class="step-node"></span>
-        <span class="step-title">Stage 2: Medium</span>
+        <span class="step-title"><span class="desk-only">Stage 2: </span>Medium</span>
         <span class="step-sub">Workflows &middot; <span id="miniProg2">0/100</span></span>
       </button>
       <button class="stage-tab" data-stage="3">
         <span class="step-node"></span>
-        <span class="step-title">Stage 3: Hard</span>
+        <span class="step-title"><span class="desk-only">Stage 3: </span>Hard</span>
         <span class="step-sub">Scenarios &middot; <span id="miniProg3">0/100</span></span>
       </button>
       <button class="stage-tab" data-stage="4">
         <span class="step-node"></span>
-        <span class="step-title">Stage 4: Very Hard</span>
+        <span class="step-title"><span class="desk-only">Stage 4: </span><span class="desk-only">Very Hard</span><span class="mob-only">V.Hard</span></span>
         <span class="step-sub">Troubleshooting &middot; <span id="miniProg4">0/100</span></span>
       </button>
     </div>
@@ -104,7 +109,15 @@
 
     <!-- ════════════ PRACTICE QUIZ VIEW ════════════ -->
     <div class="content-container" id="quizView">
-      <section class="controls-bar">
+      <div class="mobile-controls-row">
+        <button class="btn btn-ghost btn-compact" id="toggleFiltersBtn" aria-expanded="false">Filters ▾</button>
+        <div class="mobile-controls-right">
+          <button class="btn btn-ghost btn-compact" id="toggleMapMobileBtn">Map</button>
+          <button class="btn btn-ghost btn-danger btn-compact" id="resetStageMobileBtn">Reset</button>
+        </div>
+      </div>
+
+      <section class="controls-bar" id="controlsBar">
         <div class="filter-group">
           <label for="topicFilter">Domain:</label>
           <select id="topicFilter">
@@ -262,12 +275,12 @@
       <div class="action-strip-inner">
         <div class="help-actions">
           <button class="btn btn-secondary hidden" id="retryBtn">↺ Retry</button>
-          <button class="btn btn-outline" id="showAnswerBtn">Show Answer</button>
-          <button class="btn btn-outline" id="showExplanationBtn">Show Explanation</button>
+          <button class="btn btn-outline" id="showAnswerBtn"><span class="desk-only">Show </span>Answer</button>
+          <button class="btn btn-outline" id="showExplanationBtn"><span class="desk-only">Show Explanation</span><span class="mob-only">Explain</span></button>
         </div>
         <div class="nav-actions">
-          <button class="btn btn-ghost" id="prevBtn">← Previous</button>
-          <button class="btn btn-primary" id="nextBtn">Next Question →</button>
+          <button class="btn btn-ghost" id="prevBtn">←<span class="desk-only"> Previous</span></button>
+          <button class="btn btn-primary" id="nextBtn">Next<span class="desk-only"> Question</span> →</button>
         </div>
       </div>
     </div>
@@ -301,6 +314,6 @@
   <script src="data/stage2.js?v=1"></script>
   <script src="data/stage3.js?v=1"></script>
   <script src="data/stage4.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

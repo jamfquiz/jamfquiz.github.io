@@ -1,6 +1,7 @@
 (() => {
   const LETTERS = ["A", "B", "C", "D"];
   const STORAGE_KEY = "jamf170_quiz_progress_v1";
+  const THEME_KEY = "jamf170_dark_mode_v1";
   const MOCK_DURATION_SEC = 45 * 60;
   const MOCK_PASS_PCT = 80;
   const ALL_DOMAINS = [
@@ -73,6 +74,11 @@
     progressFill: document.getElementById("progressFill"),
     streakCount: document.getElementById("streakCount"),
     stageScore: document.getElementById("stageScore"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
+    toggleFiltersBtn: document.getElementById("toggleFiltersBtn"),
+    toggleMapMobileBtn: document.getElementById("toggleMapMobileBtn"),
+    resetStageMobileBtn: document.getElementById("resetStageMobileBtn"),
+    controlsBar: document.getElementById("controlsBar"),
     qNumber: document.getElementById("qNumber"),
     qTopic: document.getElementById("qTopic"),
     qGrade: document.getElementById("qGrade"),
@@ -337,6 +343,7 @@
     const isMock = state.view === "mock";
     els.stepperBar.classList.toggle("hidden", isMock && state.mock.phase === "active");
     els.practiceStats.classList.toggle("hidden", isMock);
+    document.body.classList.toggle("mobile-hide-footer", state.view === "quiz" || (isMock && state.mock.phase === "active"));
 
     els.stageTabs.forEach((tab) => {
       if (tab.dataset.view === "guide") {
@@ -445,10 +452,10 @@
     if (qState.showExplanation) {
       els.explanationContent.innerHTML = q.explanation;
       els.explanationBox.classList.remove("hidden");
-      els.showExplanationBtn.textContent = "Hide Explanation";
+      els.showExplanationBtn.innerHTML = `<span class="desk-only">Hide Explanation</span><span class="mob-only">Hide</span>`;
     } else {
       els.explanationBox.classList.add("hidden");
-      els.showExplanationBtn.textContent = "Show Explanation";
+      els.showExplanationBtn.innerHTML = `<span class="desk-only">Show Explanation</span><span class="mob-only">Explain</span>`;
     }
 
     els.prevBtn.disabled = state.currentPos <= 0;
@@ -745,13 +752,46 @@
     els.questionMapPanel.classList.toggle("hidden");
   });
 
-  els.resetStageBtn.addEventListener("click", () => {
+  els.toggleMapMobileBtn.addEventListener("click", () => {
+    els.questionMapPanel.classList.toggle("hidden");
+  });
+
+  els.toggleFiltersBtn.addEventListener("click", () => {
+    const open = els.controlsBar.classList.toggle("open");
+    els.toggleFiltersBtn.setAttribute("aria-expanded", String(open));
+    els.toggleFiltersBtn.textContent = open ? "Filters ▴" : "Filters ▾";
+  });
+
+  const doResetStage = () => {
     if (!confirm(`Reset all saved progress for Stage ${state.stage}?`)) return;
     state.progress[state.stage] = {};
     state.streak = 0;
     saveProgress();
     rebuildFilter();
     render();
+  };
+
+  els.resetStageBtn.addEventListener("click", doResetStage);
+  els.resetStageMobileBtn.addEventListener("click", doResetStage);
+
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark", dark);
+    els.themeToggleBtn.textContent = dark ? "☀️" : "🌙";
+    els.themeToggleBtn.title = dark ? "Switch to light mode" : "Switch to bedtime dark mode";
+  }
+
+  let isDark = false;
+  try {
+    isDark = localStorage.getItem(THEME_KEY) === "1";
+  } catch (_) {}
+  applyTheme(isDark);
+
+  els.themeToggleBtn.addEventListener("click", () => {
+    isDark = !isDark;
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? "1" : "0");
+    } catch (_) {}
+    applyTheme(isDark);
   });
 
   els.retryBtn.addEventListener("click", () => {
